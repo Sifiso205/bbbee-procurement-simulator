@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ProcureScore ZA | B-BBEE Procurement Scorecard Simulator</title>
+  <link rel="preconnect" href="https://googleapis.com" />
+  <link rel="preconnect" href="https://gstatic.com" crossorigin />
+  <link href="https://googleapis.com" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-logo">PS</div>
+        <div>
+          <h1>ProcureScore <span class="badge-za">B-BBEE</span></h1>
+          <p class="subtitle">Preferential Procurement &amp; Supplier Recognition Simulator</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="loadDemoBtn" class="btn btn-secondary" type="button">Load Sample Vendors</button>
+        <button id="exportCsvBtn" class="btn btn-primary" type="button">Export Scorecard CSV</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-layout">
+    <!-- Target & Status Banner -->
+    <section class="target-bar card">
+      <div class="target-info">
+        <div>
+          <span class="kpi-label">Annual B-BBEE Recognized Spend Target (ZAR)</span>
+          <div class="target-input-row">
+            <input type="number" id="targetInput" min="10000" step="50000" value="1500000" />
+            <span id="statusPill" class="pill pill-warn">Target Pending</span>
+          </div>
+        </div>
+        <div class="target-progress-box">
+          <div class="progress-labels">
+            <span id="progressText">0% of Target Achieved</span>
+            <span id="gapText">Gap: R 1,500,000.00</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="targetProgressBar" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Executive KPI Cards -->
+    <section class="kpi-grid" aria-label="Procurement Metrics">
+      <article class="kpi-card">
+        <span class="kpi-label">Total Active Spend</span>
+        <strong class="kpi-value" id="kpiRawSpend">R 0.00</strong>
+        <span class="kpi-sub" id="kpiVendorCount">0 active suppliers</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">B-BBEE Recognized Spend</span>
+        <strong class="kpi-value text-accent" id="kpiRecognizedSpend">R 0.00</strong>
+        <span class="kpi-sub" id="kpiEffectiveRatio">0.0% effective recognition</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">51%+ Black-Owned Spend</span>
+        <strong class="kpi-value" id="kpiBoSpend">R 0.00</strong>
+        <span class="kpi-sub" id="kpiBoShare">0.0% of total spend</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">30%+ Black Women-Owned</span>
+        <strong class="kpi-value" id="kpiBwoSpend">R 0.00</strong>
+        <span class="kpi-sub" id="kpiBwoShare">0.0% of total spend</span>
+      </article>
+    </section>
+
+    <!-- Workspace Grid -->
+    <section class="workspace-grid">
+      <!-- Add Supplier Form -->
+      <article class="card">
+        <div class="card-header">
+          <h2>Add Supplier to Simulation</h2>
+          <p>Model vendor spend and DTI recognition multipliers.</p>
+        </div>
+
+        <form id="vendorForm" class="vendor-form">
+          <div class="form-group">
+            <label for="vendorName">Supplier / Vendor Name</label>
+            <input type="text" id="vendorName" placeholder="e.g. Bay Industrial Supplies" required />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="vendorSpend">Annual Spend (ZAR)</label>
+              <input type="number" id="vendorSpend" min="100" step="100" placeholder="e.g. 250000" required />
+            </div>
+            <div class="form-group">
+              <label for="beeLevel">B-BBEE Status Level</label>
+              <select id="beeLevel">
+                <option value="1">Level 1 (135% Recognition)</option>
+                <option value="2">Level 2 (125% Recognition)</option>
+                <option value="3">Level 3 (110% Recognition)</option>
+                <option value="4">Level 4 (100% Recognition)</option>
+                <option value="5">Level 5 (80% Recognition)</option>
+                <option value="6">Level 6 (60% Recognition)</option>
+                <option value="7">Level 7 (50% Recognition)</option>
+                <option value="8">Level 8 (10% Recognition)</option>
+                <option value="0">Non-Compliant (0%)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="checkbox-stack">
+            <label class="checkbox-row">
+              <input type="checkbox" id="isBlackOwned" />
+              <span>51%+ Black-Owned (1.2x Enhancement Multiplier)</span>
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" id="isWomenOwned" />
+              <span>30%+ Black Women-Owned Enterprise</span>
+            </label>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full">+ Add Supplier to Scenario</button>
+        </form>
+      </article>
+
+      <!-- What-If Scenario Table -->
+      <article class="card">
+        <div class="card-header table-header">
+          <div>
+            <h2>Supplier Scenario Matrix</h2>
+            <p>Toggle suppliers ON/OFF to test scorecard impact instantly</p>
+          </div>
+          <div class="table-controls">
+            <input type="search" id="searchInput" placeholder="Search vendor..." aria-label="Search vendor" />
+            <button id="clearAllBtn" class="btn btn-ghost" type="button">Clear All</button>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="ledger-table">
+            <thead>
+              <tr>
+                <th>Include</th>
+                <th>Supplier</th>
+                <th>B-BBEE Level</th>
+                <th>Raw Spend</th>
+                <th>Recognized Spend</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="vendorBody"></tbody>
+          </table>
+        </div>
+
+        <div id="emptyState" class="empty-state">
+          <p>No suppliers added yet. Add a vendor on the left or tap <strong>Load Sample Vendors</strong>.</p>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>South African Preferential Procurement Simulator · Based on Amended B-BBEE Codes of Good Practice (Statement 400).</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
